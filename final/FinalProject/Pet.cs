@@ -1,7 +1,7 @@
 
 public abstract class Pet
 {
-    protected string _name = "";
+    protected string _petType = "";
     protected int _healthScore = 100;
     protected int _foodResource = 100;
     protected int _waterResource = 100;
@@ -9,16 +9,14 @@ public abstract class Pet
     protected int _foodDecayRate;
     protected int _waterDecayRate;
     protected int _enrichmentDecayRate;
-    protected Stats _stats = new Stats();
 
-    public Pet()
-    {
-        
-    }
+    //base contructor
+    public Pet() {}
     //constructor meant for when the class is rebuilt from a previous save file
-    public Pet(string name, int health, int food, int water, int enrichment, int foodDecay, int waterDecay, int enrichmentDecay)
+    public Pet(string type, int health, int food, int water, int enrichment, int foodDecay, 
+    int waterDecay, int enrichmentDecay)
     {
-    _name = name;
+    _petType = type;
     _healthScore = health;
     _foodResource = food;
     _waterResource = water;
@@ -38,26 +36,26 @@ public abstract class Pet
         //for the food resource
         if (_foodResource < 30)
         {
-            _foodDecayRate += 10;
+            _foodDecayRate += 7;
         } else if (_foodDecayRate < 50)
         {
-            _foodDecayRate += 5;
+            _foodDecayRate += 3;
         }
         //for the water resource
         if (_waterResource < 30)
         {
-            _waterDecayRate += 10;
+            _waterDecayRate += 7;
         } else if (_waterDecayRate < 50)
         {
-            _waterDecayRate += 5;
+            _waterDecayRate += 3;
         }
         //for the enrichment resource
         if (_enrichmentResource < 30)
         {
-            _enrichmentDecayRate += 10;
+            _enrichmentDecayRate += 7;
         } else if (_enrichmentDecayRate < 50)
         {
-            _enrichmentDecayRate += 5;
+            _enrichmentDecayRate += 4;
         }
 
         //for each hour that passess, subtract the decay rate for each resource from each resource
@@ -66,7 +64,7 @@ public abstract class Pet
             //subtract that point of decay from the health score instead
             for (int j = 0; j < _foodDecayRate; j++)
             {
-                if (_foodResource == 0)
+                if (_foodResource <= 0)
                 {
                     _healthScore -= 1;
                 } 
@@ -79,7 +77,7 @@ public abstract class Pet
             //subtract that point of decay from the health score instead
             for (int j = 0; j < _waterDecayRate; j++)
             {
-                if (_waterResource == 0)
+                if (_waterResource <= 0)
                 {
                     _healthScore -= 1;
                 } 
@@ -92,7 +90,7 @@ public abstract class Pet
             //subtract that point of decay from the health score instead
             for (int j = 0; j < _enrichmentDecayRate; j++)
             {
-                if (_enrichmentResource == 0)
+                if (_enrichmentResource <= 0)
                 {
                     _healthScore -= 1;
                 } 
@@ -114,6 +112,12 @@ public abstract class Pet
         return survived;
     }
 
+    //this method returns a string that will be printed to a file 
+    //attribute information will be seperated by the characters "*!"
+    public string GetSaveString() {
+    return $"{_petType}*!{_healthScore}*!{_foodResource}*!{_waterResource}*!{_enrichmentResource}*!{_foodDecayRate}*!{_waterDecayRate}*!{_enrichmentDecayRate}";
+    }
+
     public void TakeToVet()
     {
         _healthScore += 50;
@@ -126,9 +130,9 @@ public abstract class Pet
     }
 
 
-    public string GetName()
+    public string GetPetType()
     {
-        return _name;
+        return _petType;
     } 
 
     public int GetHealth()
@@ -146,9 +150,7 @@ public abstract class Pet
     //this method prints a resource and decay rates summary to the console
     public abstract void CheckPets(); 
 
-    //this method returns a string that will be printed to a file 
-    //attribute information will be seperated by the characters "(*)"
-    public abstract string GetSaveString();
+
 
 }
 

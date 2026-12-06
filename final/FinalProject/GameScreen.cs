@@ -2,6 +2,8 @@
 
 
 using System.ComponentModel.Design;
+using System.Formats.Asn1;
+using System.Runtime.CompilerServices;
 
 public class GameScreen
 {
@@ -10,8 +12,37 @@ public class GameScreen
     private Stats _stats = new Stats();
 
 
-    public void PlayGame()
+    public void ResetStats()
     {
+        _stats.ResetStats();
+    }
+
+    public void PlayGame(bool loading)
+    { 
+        if (loading == false)
+        {
+            //clears all of the attributes for when a file is loaded after a previous file was opened
+            _pets.Clear();
+            _alivePets.Clear();
+            _stats.ResetStats();
+        
+            //instantiating each of the game pets 
+            Mammal mammal = new Mammal();
+            Reptile reptile = new Reptile();
+            Bird bird = new Bird();
+            Fish fish = new Fish();
+
+            _pets.Add(mammal);
+            _pets.Add(reptile);
+            _pets.Add(bird);
+            _pets.Add(fish);
+            
+            _alivePets.Add(mammal);
+            _alivePets.Add(reptile);
+            _alivePets.Add(bird);
+            _alivePets.Add(fish);
+        }
+
         int quit = 1;
         while (quit == 1)
         {
@@ -22,12 +53,12 @@ public class GameScreen
                 Console.Write($"""
                 Please select an action 
 
-                1. Care for pets 
-                2. Check pets (1 hour progression)
-                3. View stats 
-                4. Close game and quit 
+                1. Care for pets
+                2. Check pets - 1 hour passes
+                3. View stats - free action
+                4. Close game
 
-                Enter:
+                Please enter a menu number: 
                 """);
 
                 string selected = Console.ReadLine();
@@ -46,9 +77,9 @@ public class GameScreen
                     case "3":
                         ViewStats();
                     break;
-                    //save the game and close the file
+                    //close the file
                     case "4":
-                        SaveAndQuit();
+                        quit = 0;
                     break;
                 }
             }
@@ -74,7 +105,7 @@ public class GameScreen
                     break;
 
                     case "2":
-                        SaveAndQuit();
+                        quit = 0;
                     break;
                 }
             }
@@ -84,7 +115,79 @@ public class GameScreen
 
     public void CareForPet()
     {
+        Console.Clear(); 
+        Console.WriteLine("""
+        Which pet would you like to care for?
         
+        """);
+
+        for (int i = 0; i < _alivePets.Count(); i++)
+        {
+            Console.WriteLine($"{i + 1}. {_alivePets[i].GetPetType()}");
+        }
+        Console.Write($"""
+        {_alivePets.Count() + 1}. Back 
+
+        Please enter a Pet number: 
+        """);
+
+        int answer = int.Parse(Console.ReadLine());
+
+        if (answer <= _alivePets.Count)
+        {
+            ApplyCare(_alivePets[answer - 1]);
+        }
+        
+    }
+
+
+    public void ApplyCare(Pet pet)
+    {
+        
+
+            Console.Clear();
+            Console.Write("""
+            Would you like to 
+
+            1. Feed - 1 hour passes
+            2. Water - 1 hour passes
+            3. Enrich - 1 hour passes
+            4. Take to the vet - 4 hours pass
+            5. back
+
+            Please enter a menu number: 
+            """);
+
+            string answer = "";
+        do
+        {
+            answer = Console.ReadLine();
+
+                switch (answer)
+            {
+
+                case "1": 
+                pet.Feed();
+                TimePasses(1);
+                break;
+                case "2":
+                pet.Water();
+                TimePasses(1);
+                break;
+                case "3": 
+                pet.Enrich();
+                TimePasses(1);
+                break;
+                case "4":
+                pet.TakeToVet();
+                TimePasses(2);
+                break;
+                case "5":
+                CareForPet();
+                break;
+            }
+            
+        } while (!int.TryParse(answer, out int number) || int.Parse(answer) > 5);
     }
 
 
@@ -95,7 +198,7 @@ public class GameScreen
         Console.WriteLine("");
         for (int i = 0; i < _alivePets.Count(); i++)
         {
-            Console.WriteLine($"{i + 1}. {_alivePets[i].GetName()}");
+            Console.WriteLine($"{i + 1}. {_alivePets[i].GetPetType()}");
         }
         int answer = int.Parse(Console.ReadLine());
 
@@ -111,19 +214,28 @@ public class GameScreen
     }
 
 
-    public void SaveAndQuit()
+    public List<string> GetSaveStrings()
     {
-        
+        List<string> saveStrings = [];
+        saveStrings.Add(_stats.GetSaveString());
+        foreach (Pet pet in _pets)
+        {
+            saveStrings.Add(pet.GetSaveString());
+        }
+
+        return saveStrings;
     }
 
 
     public void TimePasses(int hours)
     {
+        int hoursSurvived = 0;
+        int hoursSurvived2 = 10000000;
         foreach (Pet pet in _alivePets)
         {
-            int hoursSurvived = pet.TimePasses(hours);
+            hoursSurvived = pet.TimePasses(hours);
 
-            switch (pet.GetName())
+            switch (pet.GetPetType())
             {
                 case "Mammal":
                 _stats.IncrementMammal(hoursSurvived);
@@ -138,17 +250,17 @@ public class GameScreen
                 _stats.IncrementFish(hoursSurvived);
                 break;
             }
-
-            if (hoursSurvived < hours)
+            if (hoursSurvived < hoursSurvived2 && _alivePets.Count() == 1)
             {
-                _stats.IncrementPlayTime(hours - hoursSurvived);
-            } 
-            else
-            {
-                _stats.IncrementPlayTime(hours);
+                hoursSurvived2 = hoursSurvived;
             }
         }
-
+        if (hours > hoursSurvived2)
+        _stats.IncrementPlayTime(hours - hoursSurvived2);
+        else
+        {
+            _stats.IncrementPlayTime(hours);
+        }
         VerifyPetsHealth();
     }
 
@@ -160,6 +272,73 @@ public class GameScreen
             if (pet.GetHealth() <= 0)
             {
                 _alivePets.Remove(pet);
+            }
+        }
+
+        if (_alivePets.Count() <= 0)
+        {
+            _stats.GameComplete();
+        }
+    }
+
+    public void LoadPreviousFile(string file)
+    {
+        _pets.Clear();
+        _alivePets.Clear();
+        _stats.ResetStats();
+        string[] lines = File.ReadAllLines(file); 
+        foreach (string line in lines)
+        {
+            if (line.Contains("(*)"))
+            { 
+                string[] parts = line.Split("(*)");
+                _stats = new Stats(int.Parse(parts[0]), int.Parse(parts[1]), int.Parse(parts[2]), 
+                int.Parse(parts[3]), int.Parse(parts[4]), bool.Parse(parts[5]));
+            } 
+            else
+            {
+                string[] parts = line.Split("*!");
+
+                switch (parts[0])
+                {
+                    case "Mammal":
+                        Mammal mammal = new Mammal(parts[0], int.Parse(parts[1]), int.Parse(parts[2]), int.Parse(parts[3]), 
+                        int.Parse(parts[4]), int.Parse(parts[5]), int.Parse(parts[6]), int.Parse(parts[7]));
+                        _pets.Add(mammal);
+                        if (mammal.GetHealth() > 0)
+                        {
+                         _alivePets.Add(mammal);   
+                        }
+                        
+                    break; 
+                    case "Reptile":
+                        Reptile reptile = new Reptile(parts[0], int.Parse(parts[1]), int.Parse(parts[2]), int.Parse(parts[3]), 
+                        int.Parse(parts[4]), int.Parse(parts[5]), int.Parse(parts[6]), int.Parse(parts[7]));
+                        _pets.Add(reptile);
+                        if (reptile.GetHealth() > 0)
+                        {
+                         _alivePets.Add(reptile);   
+                        }
+                        break;
+                    case "Bird":
+                        Bird bird = new Bird(parts[0], int.Parse(parts[1]), int.Parse(parts[2]), int.Parse(parts[3]), 
+                        int.Parse(parts[4]), int.Parse(parts[5]), int.Parse(parts[6]), int.Parse(parts[7]));
+                        _pets.Add(bird);
+                        if (bird.GetHealth() > 0)
+                        {
+                         _alivePets.Add(bird);   
+                        }
+                    break;
+                    case "Fish":
+                        Fish fish = new Fish(parts[0], int.Parse(parts[1]), int.Parse(parts[2]), int.Parse(parts[3]), 
+                        int.Parse(parts[4]), int.Parse(parts[5]), int.Parse(parts[6]), int.Parse(parts[7]));
+                        _pets.Add(fish);
+                        if (fish.GetHealth() > 0)
+                        {
+                         _alivePets.Add(fish);   
+                        }
+                    break;
+                }
             }
         }
     }

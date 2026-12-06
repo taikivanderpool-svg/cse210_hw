@@ -21,6 +21,22 @@ public class Stats
         _gameCompleted = completion;
     }
 
+
+    public void ResetStats()
+    {
+        _mammalSurvived = 0;
+        _reptileSurvived = 0;
+        _birdSurvived = 0;
+        _fishSurvived = 0;
+        _totalHoursPlayed = 0;
+        _gameCompleted = false;
+    }
+
+    //set's _gameComplete to false: in other words, all pets have died and the game is over 
+    public void GameComplete()
+    {
+        _gameCompleted = true;
+    }
     //displaying the statistics summary 
     public void Display()
     {
