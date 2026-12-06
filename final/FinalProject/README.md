@@ -1,3 +1,5 @@
+# Authors 
+Spencer Vanderpool 
 # Project Name
 Possibly Frustrating Pet Simulator 
 
