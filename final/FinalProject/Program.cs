@@ -8,7 +8,7 @@ class Program
         Menu menu = new Menu();
         Console.Write("""
         
-        Welcome to the possibly frustrating pet simulator. 
+        Welcome to the Possibly Frustrating Pet Simulator. 
         In this simulation you will have to take care of 4 pets.
 
         I have absolutley no idea what any of these things are so...
